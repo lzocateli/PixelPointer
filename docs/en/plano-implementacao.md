@@ -188,7 +188,7 @@ AF_UNIX also on Windows 10+) to the running instance.
 | Global hotkey | RegisterHotKey | RegisterEventHotKey | XGrabKey | GlobalShortcuts portal (**validated on GNOME 50**); desktop shortcut + IPC fallback |
 | Static capture | GDI | ScreenCaptureKit (Screen Recording permission) | XGetImage/XShm | Screenshot on GNOME; on-demand ScreenCast/PipeWire on other compositors with one monitor; Screenshot for multiple monitors or fallback |
 | Full-screen overlay | SDL3 | SDL3 + window level | SDL3 | Native SDL3 Wayland (**validated**, fractional scaling works) |
-| Live Zoom | Implemented with Magnification API | Implemented through ScreenCaptureKit | Implemented as a window lens | Best effort through ScreenCast and cursor metadata; one monitor, compatible portal, disabled on GNOME by D13 |
+| Live Zoom | Implemented with Magnification API | Implemented through ScreenCaptureKit | Implemented as a window lens | Best effort through ScreenCast and cursor metadata; one monitor and compatible portal; on GNOME the continuous session is allowed as in recording |
 | Recording | GIF implemented | Not implemented | GIF implemented | GIF implemented through a ScreenCast session |
 | DemoType | Not implemented | Not implemented | Not implemented | Not implemented; RemoteDesktop/libei remains a possibility, not existing support |
 

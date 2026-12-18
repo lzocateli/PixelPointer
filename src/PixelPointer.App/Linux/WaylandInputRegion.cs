@@ -45,7 +45,9 @@ internal static unsafe partial class WaylandInputRegion
             return false;
         }
         var regionInterface = GetInterface("wl_region_interface");
-        var region = MarshalRequest(s_compositor, opcode: 1, regionInterface, version: 1, flags: 0, null);
+        // create_region recebe um new_id: a libwayland lê esse argumento, então o vetor não pode ser nulo.
+        var regionArgument = default(WaylandArgument);
+        var region = MarshalRequest(s_compositor, opcode: 1, regionInterface, version: 1, flags: 0, &regionArgument);
         if (region == 0)
         {
             throw new InvalidOperationException("Não foi possível criar a região de input Wayland.");

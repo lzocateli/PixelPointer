@@ -34,14 +34,6 @@ internal static class ScreenCaptureFactory
     internal static bool UseScreenCast(int displayCount, string? currentDesktop) =>
         displayCount == 1 && !IsGnome(currentDesktop);
 
-    internal static void EnsureWaylandLiveZoomAllowed(string? currentDesktop)
-    {
-        if (IsGnome(currentDesktop))
-        {
-            throw new NotSupportedException("O Live Zoom ScreenCast está desabilitado no GNOME para preservar a política de captura Screenshot.");
-        }
-    }
-
     /// <summary>Fonte contínua para gravação; quem recebe passa a ser dono e a descarta se for <see cref="IDisposable"/>.</summary>
     internal static IScreenCapture CreateRecordingSource(PortalClient? portal)
     {
@@ -74,8 +66,7 @@ internal static class ScreenCaptureFactory
             throw new NotSupportedException("O Live Zoom ScreenCast exige uma sessão Wayland.");
         }
 
-        EnsureWaylandLiveZoomAllowed(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"));
-
+        // Sessão contínua, como a gravação: o problema do indicador do GNOME (D13) afeta só ScreenCasts curtos.
         return ScreenCastStream.OpenAsync(portal, TryCreateTokenStore(), cancellationToken, cursorMetadata: true);
     }
 

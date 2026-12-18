@@ -81,26 +81,6 @@ public sealed class ScreenCastTests
         Assert.Equal(expected, ScreenCaptureFactory.UseScreenCast(1, currentDesktop));
 
     [Theory]
-    [InlineData("GNOME", true)]
-    [InlineData("ubuntu:GNOME", true)]
-    [InlineData("KDE", false)]
-    [InlineData("sway", false)]
-    [InlineData(null, false)]
-    public void LiveZoomPolicy_RejectsGnomeSynchronously(string? currentDesktop, bool disabled)
-    {
-        if (disabled)
-        {
-            var exception = Assert.Throws<NotSupportedException>(
-                () => ScreenCaptureFactory.EnsureWaylandLiveZoomAllowed(currentDesktop));
-            Assert.Contains("desabilitado no GNOME", exception.Message);
-        }
-        else
-        {
-            ScreenCaptureFactory.EnsureWaylandLiveZoomAllowed(currentDesktop);
-        }
-    }
-
-    [Theory]
     [InlineData(true, "sim")]
     [InlineData(false, "nao")]
     public void Timings_SeparatePortalRemoteAndFrameWithoutChangingLegacyFields(bool restoreRequested, string restoreStatus)
@@ -143,6 +123,11 @@ public sealed class ScreenCastTests
         Assert.Equal(SpaPod.ParamMeta, BinaryPrimitives.ReadUInt32LittleEndian(pod.AsSpan(12)));
         Assert.Equal(new[] { SpaPod.KeyMetaType, SpaPod.KeyMetaSize }, Keys(pod));
         Assert.Equal(SpaPod.MetaCursor, BinaryPrimitives.ReadUInt32LittleEndian(pod.AsSpan(32)));
+        // SPA_TYPE_OBJECT_ParamMeta; 0x40006 é ParamIO e fazia o PipeWire ignorar o pedido.
+        Assert.Equal(0x40005u, SpaPod.ObjectMeta);
+        // O GNOME oferece o cursor de 384x384 (589872 bytes); um máximo menor anula a negociação.
+        Assert.True(BinaryPrimitives.ReadUInt32LittleEndian(pod.AsSpan(80)) >= 589872u);
+        Assert.Equal(52u, BinaryPrimitives.ReadUInt32LittleEndian(pod.AsSpan(76)));
     }
 
     [Theory]

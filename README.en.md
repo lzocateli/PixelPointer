@@ -151,7 +151,7 @@ for details and limitations by installation method.
 ```bash
 pixelpointer install-desktop-file   # Linux: registers the app id used by the portals
 pixelpointer grant                  # Linux: authorize portal screen capture (once)
-pixelpointer daemon                 # Ctrl+1 zoom, Ctrl+2 draw, Ctrl+3 timer, Ctrl+4 Live Zoom, Ctrl+5 recording, Ctrl+6 snip
+pixelpointer daemon                 # Ctrl+1 magnifier, Ctrl+2 draw, Ctrl+3 timer, Ctrl+4 Live Zoom, Ctrl+5 recording, Ctrl+6 snip
 ```
 
 The `daemon` command runs in the **foreground**: it keeps hotkeys and IPC active
@@ -181,10 +181,10 @@ mode the daemon's messages are not shown; to diagnose hotkey conflicts, run
 
 | Hotkey or key | Action |
 | --- | --- |
-| **Ctrl+1** | Zoom: freezes the magnified screen; the mouse pans the image |
+| **Ctrl+1** | Magnifier: a circle follows the cursor and magnifies the frozen screen under it; Shift+wheel or `-`/`=` resize it; F switches to full-screen zoom |
 | **Ctrl+2** | Draw without zoom |
 | **Ctrl+3** | Break timer (10 min; arrows or wheel adjust and restart) |
-| **Ctrl+4** | Live Zoom: magnifies the live screen following the cursor, without freezing; press again to exit (full screen on Windows; window magnifier on macOS and X11; Wayland best effort when the portal provides cursor metadata; disabled on GNOME) |
+| **Ctrl+4** | Live Zoom: magnifies the live screen following the cursor, without freezing; press again to exit (full screen on Windows; window magnifier on macOS and X11; Wayland best effort when the portal provides cursor metadata, GNOME included) |
 | **Ctrl+5** | Start or save a GIF (up to 5 min); X11/Windows: display under the cursor at startup; Wayland: display authorized in the portal |
 | **Ctrl+6** | Snip: X11/Windows open on the display under the cursor; drag to copy; hold Shift on release to save a PNG |
 | `pixelpointer status` | Check whether the daemon is running |

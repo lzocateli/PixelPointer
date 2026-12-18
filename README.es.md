@@ -156,7 +156,7 @@ para ver detalles y límites de cada método.
 ```bash
 pixelpointer install-desktop-file   # Linux: registra el app id que usan los portales
 pixelpointer grant                  # Linux: autoriza la captura por portal (una vez)
-pixelpointer daemon                 # Ctrl+1 zoom, Ctrl+2 dibujo, Ctrl+3 temporizador, Ctrl+4 Live Zoom, Ctrl+5 grabación, Ctrl+6 recorte
+pixelpointer daemon                 # Ctrl+1 lupa, Ctrl+2 dibujo, Ctrl+3 temporizador, Ctrl+4 Live Zoom, Ctrl+5 grabación, Ctrl+6 recorte
 ```
 
 El comando `daemon` se ejecuta en **primer plano**: mantiene activos los atajos y
@@ -188,10 +188,10 @@ de atajos, ejecuta `pixelpointer daemon` en primer plano.
 
 | Atajo o tecla | Acción |
 | --- | --- |
-| **Ctrl+1** | Zoom: congela la pantalla ampliada; el mouse recorre la imagen |
+| **Ctrl+1** | Lupa: un círculo sigue el cursor y amplía la pantalla congelada bajo él; Shift+rueda o `-`/`=` cambian el tamaño; F alterna al zoom de pantalla completa |
 | **Ctrl+2** | Dibujo sin zoom |
 | **Ctrl+3** | Temporizador de pausa (10 min; flechas o rueda ajustan y reinician) |
-| **Ctrl+4** | Live Zoom: amplía la pantalla en vivo siguiendo el cursor, sin congelar; repite para salir (pantalla completa en Windows; lupa en ventana en macOS y X11; Wayland con mejor esfuerzo si el portal ofrece metadatos del cursor; deshabilitado en GNOME) |
+| **Ctrl+4** | Live Zoom: amplía la pantalla en vivo siguiendo el cursor, sin congelar; repite para salir (pantalla completa en Windows; lupa en ventana en macOS y X11; Wayland con mejor esfuerzo si el portal ofrece metadatos del cursor, incluido GNOME) |
 | **Ctrl+5** | Inicia o guarda GIF (hasta 5 min); X11/Windows: monitor bajo el cursor al iniciar; Wayland: monitor autorizado en el portal |
 | **Ctrl+6** | Recorte: X11/Windows abren en el monitor bajo el cursor; arrastra para copiar; con Shift al soltar, guarda PNG |
 | `pixelpointer status` | Consulta si el daemon está en ejecución |
