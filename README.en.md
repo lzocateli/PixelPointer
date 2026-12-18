@@ -184,11 +184,12 @@ mode the daemon's messages are not shown; to diagnose hotkey conflicts, run
 | **Ctrl+1** | Magnifier: a circle follows the cursor and magnifies the frozen screen under it; Shift+wheel or `-`/`=` resize it; F switches to full-screen zoom |
 | **Ctrl+2** | Draw without zoom |
 | **Ctrl+3** | Break timer (10 min; arrows or wheel adjust and restart) |
-| **Ctrl+4** | Live Zoom: magnifies the live screen following the cursor, without freezing; press again to exit (full screen on Windows; window magnifier on macOS and X11; Wayland best effort when the portal provides cursor metadata, GNOME included) |
+| **Ctrl+4** | Live Zoom: magnifies the live screen following the cursor, without freezing; mouse and keyboard keep working. Toggle it with Ctrl+4, `pixelpointer livezoom` or the tray; stopping the daemon also turns it off. The magnification comes from `zoom.initial` (default 2x, 1.25x to 16x) and does not change while in use. Windows: full screen. macOS, X11 and Wayland: window magnifier (one third of the screen) with a cross at the cursor, hidden while the magnifier, drawing, timer or snip is open. macOS: main display only, Screen Recording permission required. Wayland: needs portal cursor metadata (validated on GNOME) and a single monitor; the ScreenCast session stays open until it is turned off |
 | **Ctrl+5** | Start or save a GIF (up to 5 min); X11/Windows: display under the cursor at startup; Wayland: display authorized in the portal |
 | **Ctrl+6** | Snip: X11/Windows open on the display under the cursor; drag to copy; hold Shift on release to save a PNG |
 | `pixelpointer status` | Check whether the daemon is running |
 | `pixelpointer quit` | Stop the daemon and any active overlay |
+| `pixelpointer livezoom` | Toggle Live Zoom in the daemon (same as Ctrl+4) |
 | Mouse wheel / arrows | Zoom in or out |
 | Click and drag | Draw (pen pressure is supported) |
 | Shift + drag | Straight line |

@@ -186,11 +186,12 @@ execute `pixelpointer daemon` em primeiro plano.
 | **Ctrl+1** | Lupa: um círculo segue o cursor e amplia a tela congelada sob ele; Shift+roda ou `-`/`=` mudam o tamanho; F alterna para o zoom em tela cheia |
 | **Ctrl+2** | Desenho sem zoom |
 | **Ctrl+3** | Timer de intervalo (10 min; setas ou roda ajustam e reiniciam) |
-| **Ctrl+4** | Live Zoom: amplia a tela ao vivo seguindo o cursor, sem congelar; repita para sair (Windows em tela cheia; macOS e X11 como lupa em janela; Wayland best effort quando o portal oferece cursor metadata, inclusive no GNOME) |
+| **Ctrl+4** | Live Zoom: amplia a tela ao vivo seguindo o cursor, sem congelar; mouse e teclado continuam funcionando. Liga e desliga com Ctrl+4, `pixelpointer livezoom` ou a tray; encerrar o daemon também desliga. A ampliação vem de `zoom.initial` (padrão 2x, de 1,25x a 16x) e não muda durante o uso. Windows: tela cheia. macOS, X11 e Wayland: lupa em janela (um terço da tela) com uma cruz no cursor, que some enquanto lupa, desenho, timer ou recorte estão abertos. macOS: só o monitor principal, exige Gravação de Tela. Wayland: precisa de cursor metadata do portal (GNOME validado) e de um único monitor; a sessão ScreenCast fica aberta até desligar |
 | **Ctrl+5** | Inicia ou salva GIF (até 5 min); X11/Windows: monitor sob o cursor ao iniciar; Wayland: monitor autorizado no portal |
 | **Ctrl+6** | Recorte: X11/Windows abrem no monitor sob o cursor; arraste para copiar; com Shift ao soltar, salva PNG |
 | `pixelpointer status` | Consulta se o daemon está em execução |
 | `pixelpointer quit` | Encerra o daemon e a sobreposição ativa |
+| `pixelpointer livezoom` | Liga ou desliga o Live Zoom no daemon (o mesmo que Ctrl+4) |
 | Roda do mouse / setas | Mais ou menos ampliação |
 | Clique e arraste | Desenhar (caneta com pressão é suportada) |
 | Shift + arrastar | Linha reta |

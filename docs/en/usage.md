@@ -51,7 +51,7 @@ Without a tray, use `pixelpointer --version` and the command table below.
 | `pixelpointer zoom` | Opens the magnifier now: a circle that follows the cursor and magnifies the frozen screen under it; wheel/arrows change magnification, Shift+wheel or `-`/`=` change its size, F switches to full-screen zoom, click draws, right-click returns to the magnifier and Esc exits; with the `daemon` running, sends the command to it |
 | `pixelpointer draw` | Opens draw mode without zoom; same rule as `zoom` |
 | `pixelpointer timer` | Opens the break timer (10 min) over the dimmed screen; arrows or wheel adjust the minutes and restart, R/G/B/Y/O/P change the color, Esc or right click exit; same rule as `zoom` |
-| `pixelpointer livezoom` | With the `daemon` running, turns Live Zoom on or off (also Ctrl+4 or the tray): on Windows, the full-screen magnifier follows the cursor while mouse and keyboard keep working. Stopping the daemon restores the screen. On X11 and macOS, it is a window magnifier (one third of the screen), marked with a cross, with the magnified region following the cursor; it hides during zoom, drawing, timer and snip. On macOS, ScreenCaptureKit excludes PixelPointer windows and captures only the main display; Screen Recording permission is required. On Wayland, support is best effort: it uses ScreenCast and follows the cursor only when the portal provides cursor metadata; one monitor is required, and on GNOME the ScreenCast session stays open (with the sharing indicator) until it is turned off, as with recording. The Sway E2E checks controlled rejection when metadata is absent; visual acceptance on a supporting compositor is still pending |
+| `pixelpointer livezoom` | With the `daemon` running, turns Live Zoom on or off (also Ctrl+4 or the tray): on Windows, the full-screen magnifier follows the cursor while mouse and keyboard keep working. Stopping the daemon restores the screen. On X11 and macOS, it is a window magnifier (one third of the screen), marked with a cross, with the magnified region following the cursor; it hides during zoom, drawing, timer and snip. On macOS, ScreenCaptureKit excludes PixelPointer windows and captures only the main display; Screen Recording permission is required. On Wayland, support is best effort: it uses ScreenCast and follows the cursor only when the portal provides cursor metadata; one monitor is required, and on GNOME the ScreenCast session stays open (with the sharing indicator) until it is turned off, as with recording. The Sway E2E checks controlled rejection when metadata is absent; visual acceptance on GNOME was done manually in 1.1.0 |
 | `pixelpointer record` | With the `daemon` running, starts or saves a GIF recording (8 frames/s, up to 1280 px wide, 5 min limit, fixed 252-color palette) in the screenshots folder; also through Ctrl+5 or the tray. On X11 and Windows, records only the display under the cursor at startup and keeps that display until saving, even if the cursor changes displays; annotations opened on it are included. On Wayland, recording uses a ScreenCast session kept open until saving, includes the cursor when the portal allows it and asks for the monitor (or reuses the saved authorization); the sharing indicator stays on while recording |
 | `pixelpointer snip` | Snip: on X11 and Windows, opens on the display under the cursor when activated; on Wayland, the compositor chooses the window display. Drag an area of the capture to copy it as PNG (without annotations); hold Shift on release to save it to the screenshots folder; Esc or right click cancel; same rule as `zoom` |
 | `pixelpointer status` | Reports whether the daemon is running, without opening an overlay |
@@ -202,7 +202,7 @@ it. `pixelpointer probe` shows the effective path and whether the file was loade
 | `version` | `1` | `1` |
 | `pen.color` | `red`, `green`, `blue`, `yellow`, `orange`, `pink` | `red` |
 | `pen.width` | 1 to 60 | 6 |
-| `zoom.initial` | 1 to 16, magnification when zoom opens | 2 |
+| `zoom.initial` | 1 to 16, magnification of the magnifier (Ctrl+1) and Live Zoom (Ctrl+4) when they open; both use at least 1.25 | 2 |
 | `rendering.gpu` | `true` or `false`; draws with OpenGL | `false` |
 
 Omitted fields use the default; `//` comments and trailing commas are accepted.
@@ -532,7 +532,7 @@ package.
 
 ## Current limitations
 
-- Live Zoom (Ctrl+4) exists on Windows, macOS (main display) and X11 (window magnifier). Wayland is best effort and depends on portal cursor metadata; the tested Sway/wlr portal advertises `AvailableCursorModes=0x3` and does not provide it. DemoType (Ctrl+7) does not exist yet and
+- Live Zoom (Ctrl+4) exists on Windows, macOS (main display) and X11 (window magnifier). Wayland is best effort and depends on portal cursor metadata: GNOME provides it and was validated; the tested Sway/wlr portal advertises `AvailableCursorModes=0x3` and does not provide it. DemoType (Ctrl+7) does not exist yet and
   recording (Ctrl+5) is GIF only and not yet available on macOS. See the
   [plan](../plano-implementacao.md).
 - With several monitors, on X11 and Windows the overlay opens on the cursor's
