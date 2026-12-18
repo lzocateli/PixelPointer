@@ -244,10 +244,22 @@ crie atalhos do próprio desktop que executem o comando:
 | GNOME | Configurações → Teclado → Atalhos personalizados: comando `pixelpointer zoom`, atalho Ctrl+1 |
 | KDE Plasma | Configurações do sistema → Atalhos → Adicionar comando: `pixelpointer zoom` |
 | Sway | `bindsym Ctrl+1 exec pixelpointer zoom` em `~/.config/sway/config` |
-| Hyprland | `bind = CTRL, 1, exec, pixelpointer zoom` em `hyprland.conf` |
 
 Com o `daemon` em execução, `pixelpointer zoom` só envia o comando pelo socket
 local (`$XDG_RUNTIME_DIR/pixelpointer.sock`) e termina em milissegundos.
+
+**Hyprland.** O portal do Hyprland registra os atalhos, mas não associa teclas a
+eles. Por isso o `daemon` cria em tempo de execução, pelo socket IPC do
+Hyprland, os binds Ctrl+1…Ctrl+6 com o dispatcher `global`, sem alterar seus
+arquivos de configuração. Os binds são refeitos a cada recarga da configuração
+e removidos quando o daemon termina. Uma tecla que você já usa no Hyprland é
+mantida, e o daemon avisa qual ficou de fora. Para associar as teclas você
+mesmo, defina `PIXELPOINTER_HYPRLAND_BINDS=0` e use, por exemplo,
+`hl.bind("SUPER + ALT + 1", hl.dsp.global("io.github.lzocateli.PixelPointer:zoom"))`
+na configuração em Lua ou
+`bind = SUPER ALT, 1, global, io.github.lzocateli.PixelPointer:zoom` em
+`hyprland.conf`. Os ids são `zoom`, `draw`, `timer`, `livezoom`, `record` e
+`snip`; `hyprctl globalshortcuts` lista os registrados.
 
 **Captura por ScreenCast.** Fora do GNOME, com um único monitor, cada Ctrl+1/Ctrl+2 abre uma
 sessão do portal ScreenCast, lê um quadro pelo PipeWire (`libpipewire-0.3` do

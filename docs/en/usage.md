@@ -244,10 +244,22 @@ desktop shortcuts that run the command:
 | GNOME | Settings → Keyboard → Custom Shortcuts: command `pixelpointer zoom`, shortcut Ctrl+1 |
 | KDE Plasma | System Settings → Shortcuts → Add Command: `pixelpointer zoom` |
 | Sway | `bindsym Ctrl+1 exec pixelpointer zoom` in `~/.config/sway/config` |
-| Hyprland | `bind = CTRL, 1, exec, pixelpointer zoom` in `hyprland.conf` |
 
 With the `daemon` running, `pixelpointer zoom` only sends the command through
 the local socket (`$XDG_RUNTIME_DIR/pixelpointer.sock`) and exits in milliseconds.
+
+**Hyprland.** The Hyprland portal registers the shortcuts but does not bind
+keys to them. The `daemon` therefore creates the Ctrl+1…Ctrl+6 binds at runtime,
+through Hyprland's IPC socket, with the `global` dispatcher, without changing
+your configuration files. The binds are recreated on every config reload and
+removed when the daemon exits. A key you already use in Hyprland is kept, and
+the daemon reports which one was left out. To bind the keys yourself, set
+`PIXELPOINTER_HYPRLAND_BINDS=0` and use, for example,
+`hl.bind("SUPER + ALT + 1", hl.dsp.global("io.github.lzocateli.PixelPointer:zoom"))`
+in the Lua config or
+`bind = SUPER ALT, 1, global, io.github.lzocateli.PixelPointer:zoom` in
+`hyprland.conf`. The ids are `zoom`, `draw`, `timer`, `livezoom`, `record` and
+`snip`; `hyprctl globalshortcuts` lists the registered ones.
 
 **ScreenCast capture.** Outside GNOME, with a single monitor, each Ctrl+1/Ctrl+2 opens a
 ScreenCast portal session, reads one frame through PipeWire (the system
