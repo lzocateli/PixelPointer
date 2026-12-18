@@ -49,7 +49,7 @@ vínculos ativos nem disponibilidade de recursos na plataforma. Sem tray, use
 | `pixelpointer zoom` | Abre a lupa agora: um círculo que segue o cursor e amplia a tela congelada sob ele; roda/setas mudam a ampliação, Shift+roda ou `-`/`=` mudam o tamanho, F alterna para o zoom em tela cheia, clique desenha, botão direito volta à lupa e Esc sai; com o `daemon` em execução, envia o comando a ele |
 | `pixelpointer draw` | Abre o desenho sem zoom; mesma regra do `zoom` |
 | `pixelpointer timer` | Abre o timer de intervalo (10 min) sobre a tela escurecida; setas ou roda ajustam os minutos e reiniciam, R/G/B/Y/O/P mudam a cor, Esc ou botão direito saem; mesma regra do `zoom` |
-| `pixelpointer livezoom` | Com o `daemon` em execução, liga ou desliga o Live Zoom (também Ctrl+4 ou tray): no Windows, a lupa de tela cheia acompanha o cursor; mouse e teclado continuam funcionando. Encerrar o daemon restaura a tela. No X11 e macOS, é uma lupa em janela (um terço da tela), marcada com uma cruz e com a região ampliada seguindo o cursor; ela some durante zoom, desenho, timer e recorte. No macOS, ScreenCaptureKit exclui as janelas do PixelPointer e captura apenas o monitor principal; exige permissão de Gravação de Tela. No Wayland, é best effort: usa ScreenCast e só segue o cursor quando o portal oferece metadata; exige um monitor, no GNOME a sessão ScreenCast fica aberta (com o indicador de compartilhamento) até encerrar, como na gravação. O E2E Sway verifica recusa controlada quando metadata não é oferecido; aceite visual positivo ainda pendente |
+| `pixelpointer livezoom` | Com o `daemon` em execução, liga ou desliga o Live Zoom (também Ctrl+4 ou tray): no Windows, a lupa de tela cheia acompanha o cursor; mouse e teclado continuam funcionando. Encerrar o daemon restaura a tela. No X11 e macOS, é uma lupa em janela (um terço da tela), marcada com uma cruz e com a região ampliada seguindo o cursor; ela some durante zoom, desenho, timer e recorte. No macOS, ScreenCaptureKit exclui as janelas do PixelPointer e captura apenas o monitor principal; exige permissão de Gravação de Tela. No Wayland, é best effort: usa ScreenCast e só segue o cursor quando o portal oferece metadata; exige um monitor, no GNOME a sessão ScreenCast fica aberta (com o indicador de compartilhamento) até encerrar, como na gravação. O E2E Sway verifica recusa controlada quando metadata não é oferecido; no GNOME, o aceite visual foi feito manualmente na 1.1.0 |
 | `pixelpointer record` | Com o `daemon` em execução, inicia ou salva uma gravação GIF (8 quadros/s, até 1280 px de largura, limite de 5 min, paleta fixa de 252 cores) na pasta de capturas; também por Ctrl+5 ou pela tray. No X11 e Windows, grava somente o monitor sob o cursor ao iniciar e mantém esse monitor até salvar, mesmo que o cursor mude de monitor; anotações abertas nele entram no GIF. No Wayland a gravação usa uma sessão ScreenCast aberta até salvar, inclui o cursor quando o portal permite e pede o monitor (ou reaproveita a autorização salva); o indicador de compartilhamento fica ativo durante a gravação |
 | `pixelpointer snip` | Recorte: no X11 e Windows, abre no monitor sob o cursor ao acionar; no Wayland, o compositor escolhe o monitor da janela. Arraste uma área da captura para copiá-la como PNG (sem anotações); segure Shift ao soltar para salvar na pasta de capturas; Esc ou botão direito cancelam; mesma regra do `zoom` |
 | `pixelpointer status` | Informa se o daemon está em execução, sem abrir uma sobreposição |
@@ -202,7 +202,7 @@ aplicativo só lê o arquivo, a cada sobreposição, e nunca o cria nem o regrav
 | `version` | `1` | `1` |
 | `pen.color` | `red`, `green`, `blue`, `yellow`, `orange`, `pink` | `red` |
 | `pen.width` | 1 a 60 | 6 |
-| `zoom.initial` | 1 a 16, ampliação ao abrir o zoom | 2 |
+| `zoom.initial` | 1 a 16, ampliação ao abrir a lupa (Ctrl+1) e do Live Zoom (Ctrl+4); ambos usam no mínimo 1,25 | 2 |
 | `rendering.gpu` | `true` ou `false`; desenha com OpenGL | `false` |
 
 Campos omitidos usam o padrão; comentários `//` e vírgulas finais são aceitos.
@@ -517,7 +517,7 @@ nem sockets de outras aplicações. Reinicie o daemon pelo pacote corrigido.
 
 ## Limitações atuais
 
-- O Live Zoom (Ctrl+4) existe no Windows, macOS (monitor principal) e X11 (lupa em janela). No Wayland é best effort, condicionado a cursor metadata do portal; o Sway/wlr testado anuncia `AvailableCursorModes=0x3` e não oferece metadata. DemoType (Ctrl+7) ainda não existe e
+- O Live Zoom (Ctrl+4) existe no Windows, macOS (monitor principal) e X11 (lupa em janela). No Wayland é best effort, condicionado a cursor metadata do portal: o GNOME oferece e foi validado; o Sway/wlr testado anuncia `AvailableCursorModes=0x3` e não oferece metadata. DemoType (Ctrl+7) ainda não existe e
   a gravação (Ctrl+5) é só em GIF e ainda não existe no macOS. Veja o
   [plano](plano-implementacao.md).
 - Com vários monitores, no X11 e no Windows a sobreposição abre no monitor do

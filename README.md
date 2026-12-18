@@ -183,15 +183,35 @@ execute `pixelpointer daemon` em primeiro plano.
 
 | Atalho ou tecla | Ação |
 | --- | --- |
-| **Ctrl+1** | Lupa: um círculo segue o cursor e amplia a tela congelada sob ele; Shift+roda ou `-`/`=` mudam o tamanho; F alterna para o zoom em tela cheia |
-| **Ctrl+2** | Desenho sem zoom |
-| **Ctrl+3** | Timer de intervalo (10 min; setas ou roda ajustam e reiniciam) |
-| **Ctrl+4** | Live Zoom: amplia a tela ao vivo seguindo o cursor, sem congelar; repita para sair (Windows em tela cheia; macOS e X11 como lupa em janela; Wayland best effort quando o portal oferece cursor metadata, inclusive no GNOME) |
+| **Ctrl+1** | Lupa: um círculo segue o cursor e amplia a tela congelada sob ele ([teclas da lupa](#lupa-e-zoom-ctrl1)) |
+| **Ctrl+2** | Desenho sem zoom ([teclas de desenho](#desenho-ctrl2-ou-clique-na-lupa)) |
+| **Ctrl+3** | Timer de intervalo de 10 min ([teclas do timer](#timer-ctrl3)) |
+| **Ctrl+4** | Live Zoom: amplia a tela ao vivo seguindo o cursor, sem congelar; mouse e teclado continuam funcionando. Liga e desliga com Ctrl+4, `pixelpointer livezoom` ou a tray; encerrar o daemon também desliga. A ampliação vem de `zoom.initial` (padrão 2x, de 1,25x a 16x) e não muda durante o uso. Windows: tela cheia. macOS, X11 e Wayland: lupa em janela (um terço da tela) com uma cruz no cursor, que some enquanto lupa, desenho, timer ou recorte estão abertos. macOS: só o monitor principal, exige Gravação de Tela. Wayland: precisa de cursor metadata do portal (GNOME validado) e de um único monitor; a sessão ScreenCast fica aberta até desligar |
 | **Ctrl+5** | Inicia ou salva GIF (até 5 min); X11/Windows: monitor sob o cursor ao iniciar; Wayland: monitor autorizado no portal |
-| **Ctrl+6** | Recorte: X11/Windows abrem no monitor sob o cursor; arraste para copiar; com Shift ao soltar, salva PNG |
+| **Ctrl+6** | Recorte: X11/Windows abrem no monitor sob o cursor ([teclas do recorte](#recorte-ctrl6)) |
 | `pixelpointer status` | Consulta se o daemon está em execução |
 | `pixelpointer quit` | Encerra o daemon e a sobreposição ativa |
-| Roda do mouse / setas | Mais ou menos ampliação |
+| `pixelpointer livezoom` | Liga ou desliga o Live Zoom no daemon (o mesmo que Ctrl+4) |
+
+O Live Zoom (Ctrl+4) e a gravação (Ctrl+5) não têm teclas próprias: repita o atalho
+para desligar ou salvar. Dentro de cada sobreposição, valem as teclas abaixo.
+
+#### Lupa e zoom (Ctrl+1)
+
+| Tecla | Ação |
+| --- | --- |
+| Mover o mouse | A lupa acompanha o cursor; no zoom em tela cheia, a vista segue o cursor |
+| Roda do mouse / ↑ ↓ | Mais ou menos ampliação (lupa de 1,25x a 16x; tela cheia de 1x a 16x) |
+| Shift+roda / `=` ou `+` / `-` | Aumenta ou diminui o tamanho da lupa |
+| F | Alterna entre a lupa e o zoom em tela cheia, mantendo a ampliação |
+| Clique e arraste | Desenha sobre a imagem congelada; a vista para de seguir o cursor e todas as teclas de desenho passam a valer |
+| Botão direito | Durante o desenho, volta à lupa ou ao zoom; na lupa ou no zoom, sai |
+| Esc | Sai |
+
+#### Desenho (Ctrl+2, ou clique na lupa)
+
+| Tecla | Ação |
+| --- | --- |
 | Clique e arraste | Desenhar (caneta com pressão é suportada) |
 | Shift + arrastar | Linha reta |
 | Ctrl + arrastar | Retângulo |
@@ -200,13 +220,29 @@ execute `pixelpointer daemon` em primeiro plano.
 | R G B Y O P | Vermelho, verde, azul, amarelo, laranja, rosa |
 | Shift + R G B Y O P | Marca-texto translúcido na cor |
 | X / Shift+X | Desfoque / desfoque forte (retângulo e elipse preenchidos) |
-| T | Texto no ponteiro (Enter quebra a linha, Esc ou clique termina) |
-| Ctrl+roda | Espessura da caneta |
+| T | Texto no ponteiro (Enter quebra a linha, Backspace apaga, Esc ou clique termina) |
+| Roda do mouse | Espessura da caneta no Ctrl+2; na lupa ou no zoom, use Ctrl+roda |
 | Ctrl+Z / E | Desfazer / apagar tudo |
 | W / K | Quadro branco / quadro preto |
 | Ctrl+S | Salvar PNG |
 | Ctrl+C | Copiar a imagem para a área de transferência |
+| Esc ou botão direito | Sair (no desenho iniciado pela lupa, o botão direito volta à lupa) |
+
+#### Timer (Ctrl+3)
+
+| Tecla | Ação |
+| --- | --- |
+| Roda do mouse / setas | Aumenta ou diminui o intervalo e reinicia a contagem |
+| R G B Y O P | Cor do timer |
 | Esc ou botão direito | Sair |
+
+#### Recorte (Ctrl+6)
+
+| Tecla | Ação |
+| --- | --- |
+| Clique e arraste | Seleciona a área e copia para a área de transferência ao soltar |
+| Shift ao soltar | Salva a área como PNG em vez de copiar |
+| Esc ou botão direito | Sair sem recortar |
 
 No Wayland, o primeiro `daemon` pede a confirmação dos atalhos ao desktop.
 Sem o portal de atalhos, use um atalho do próprio desktop chamando
