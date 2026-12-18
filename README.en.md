@@ -181,16 +181,35 @@ mode the daemon's messages are not shown; to diagnose hotkey conflicts, run
 
 | Hotkey or key | Action |
 | --- | --- |
-| **Ctrl+1** | Magnifier: a circle follows the cursor and magnifies the frozen screen under it; Shift+wheel or `-`/`=` resize it; F switches to full-screen zoom |
-| **Ctrl+2** | Draw without zoom |
-| **Ctrl+3** | Break timer (10 min; arrows or wheel adjust and restart) |
+| **Ctrl+1** | Magnifier: a circle follows the cursor and magnifies the frozen screen under it ([magnifier keys](#magnifier-and-zoom-ctrl1)) |
+| **Ctrl+2** | Draw without zoom ([drawing keys](#drawing-ctrl2-or-click-in-the-magnifier)) |
+| **Ctrl+3** | 10-minute break timer ([timer keys](#timer-ctrl3)) |
 | **Ctrl+4** | Live Zoom: magnifies the live screen following the cursor, without freezing; mouse and keyboard keep working. Toggle it with Ctrl+4, `pixelpointer livezoom` or the tray; stopping the daemon also turns it off. The magnification comes from `zoom.initial` (default 2x, 1.25x to 16x) and does not change while in use. Windows: full screen. macOS, X11 and Wayland: window magnifier (one third of the screen) with a cross at the cursor, hidden while the magnifier, drawing, timer or snip is open. macOS: main display only, Screen Recording permission required. Wayland: needs portal cursor metadata (validated on GNOME) and a single monitor; the ScreenCast session stays open until it is turned off |
 | **Ctrl+5** | Start or save a GIF (up to 5 min); X11/Windows: display under the cursor at startup; Wayland: display authorized in the portal |
-| **Ctrl+6** | Snip: X11/Windows open on the display under the cursor; drag to copy; hold Shift on release to save a PNG |
+| **Ctrl+6** | Snip: X11/Windows open on the display under the cursor ([snip keys](#snip-ctrl6)) |
 | `pixelpointer status` | Check whether the daemon is running |
 | `pixelpointer quit` | Stop the daemon and any active overlay |
 | `pixelpointer livezoom` | Toggle Live Zoom in the daemon (same as Ctrl+4) |
-| Mouse wheel / arrows | Zoom in or out |
+
+Live Zoom (Ctrl+4) and recording (Ctrl+5) have no keys of their own: press the
+hotkey again to turn off or save. Inside each overlay, the keys below apply.
+
+#### Magnifier and zoom (Ctrl+1)
+
+| Key | Action |
+| --- | --- |
+| Move the mouse | The magnifier follows the cursor; in full-screen zoom, the view follows the cursor |
+| Mouse wheel / ↑ ↓ | Zoom in or out (magnifier 1.25x to 16x; full screen 1x to 16x) |
+| Shift+wheel / `=` or `+` / `-` | Make the magnifier larger or smaller |
+| F | Switch between the magnifier and full-screen zoom, keeping the magnification |
+| Click and drag | Draw on the frozen image; the view stops following the cursor and every drawing key applies |
+| Right click | While drawing, return to the magnifier or zoom; in the magnifier or zoom, exit |
+| Esc | Exit |
+
+#### Drawing (Ctrl+2, or click in the magnifier)
+
+| Key | Action |
+| --- | --- |
 | Click and drag | Draw (pen pressure is supported) |
 | Shift + drag | Straight line |
 | Ctrl + drag | Rectangle |
@@ -199,13 +218,29 @@ mode the daemon's messages are not shown; to diagnose hotkey conflicts, run
 | R G B Y O P | Red, green, blue, yellow, orange, pink |
 | Shift + R G B Y O P | Translucent highlighter in that color |
 | X / Shift+X | Blur / strong blur (rectangle and ellipse are filled) |
-| T | Text at the pointer (Enter adds a line, Esc or click finishes) |
-| Ctrl+wheel | Pen width |
+| T | Text at the pointer (Enter adds a line, Backspace deletes, Esc or click finishes) |
+| Mouse wheel | Pen width in Ctrl+2; in the magnifier or zoom, use Ctrl+wheel |
 | Ctrl+Z / E | Undo / erase all |
 | W / K | Whiteboard / blackboard |
 | Ctrl+S | Save PNG |
 | Ctrl+C | Copy the image to the clipboard |
+| Esc or right click | Exit (when drawing started from the magnifier, right click returns to it) |
+
+#### Timer (Ctrl+3)
+
+| Key | Action |
+| --- | --- |
+| Mouse wheel / arrows | Lengthen or shorten the interval and restart the countdown |
+| R G B Y O P | Timer color |
 | Esc or right click | Exit |
+
+#### Snip (Ctrl+6)
+
+| Key | Action |
+| --- | --- |
+| Click and drag | Select the area and copy it to the clipboard on release |
+| Shift on release | Save the area as a PNG instead of copying |
+| Esc or right click | Exit without snipping |
 
 On Wayland, the first `daemon` run asks the desktop to confirm the hotkeys.
 Without the shortcuts portal, bind a desktop shortcut to `pixelpointer zoom` or

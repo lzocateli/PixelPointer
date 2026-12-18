@@ -188,16 +188,35 @@ de atajos, ejecuta `pixelpointer daemon` en primer plano.
 
 | Atajo o tecla | Acción |
 | --- | --- |
-| **Ctrl+1** | Lupa: un círculo sigue el cursor y amplía la pantalla congelada bajo él; Shift+rueda o `-`/`=` cambian el tamaño; F alterna al zoom de pantalla completa |
-| **Ctrl+2** | Dibujo sin zoom |
-| **Ctrl+3** | Temporizador de pausa (10 min; flechas o rueda ajustan y reinician) |
+| **Ctrl+1** | Lupa: un círculo sigue el cursor y amplía la pantalla congelada bajo él ([teclas de la lupa](#lupa-y-zoom-ctrl1)) |
+| **Ctrl+2** | Dibujo sin zoom ([teclas de dibujo](#dibujo-ctrl2-o-clic-en-la-lupa)) |
+| **Ctrl+3** | Temporizador de pausa de 10 min ([teclas del temporizador](#temporizador-ctrl3)) |
 | **Ctrl+4** | Live Zoom: amplía la pantalla en vivo siguiendo el cursor, sin congelar; el mouse y el teclado siguen funcionando. Se activa y desactiva con Ctrl+4, `pixelpointer livezoom` o la bandeja; detener el daemon también lo desactiva. La ampliación viene de `zoom.initial` (2x por defecto, de 1,25x a 16x) y no cambia durante el uso. Windows: pantalla completa. macOS, X11 y Wayland: lupa en ventana (un tercio de la pantalla) con una cruz en el cursor, que se oculta mientras la lupa, el dibujo, el temporizador o el recorte están abiertos. macOS: solo el monitor principal, requiere Grabación de pantalla. Wayland: necesita metadatos del cursor del portal (validado en GNOME) y un único monitor; la sesión ScreenCast queda abierta hasta desactivarlo |
 | **Ctrl+5** | Inicia o guarda GIF (hasta 5 min); X11/Windows: monitor bajo el cursor al iniciar; Wayland: monitor autorizado en el portal |
-| **Ctrl+6** | Recorte: X11/Windows abren en el monitor bajo el cursor; arrastra para copiar; con Shift al soltar, guarda PNG |
+| **Ctrl+6** | Recorte: X11/Windows abren en el monitor bajo el cursor ([teclas del recorte](#recorte-ctrl6)) |
 | `pixelpointer status` | Consulta si el daemon está en ejecución |
 | `pixelpointer quit` | Detiene el daemon y la sobreposición activa |
 | `pixelpointer livezoom` | Activa o desactiva Live Zoom en el daemon (igual que Ctrl+4) |
-| Rueda del mouse / flechas | Más o menos zoom |
+
+Live Zoom (Ctrl+4) y la grabación (Ctrl+5) no tienen teclas propias: repite el
+atajo para desactivar o guardar. Dentro de cada superposición valen las teclas de abajo.
+
+#### Lupa y zoom (Ctrl+1)
+
+| Tecla | Acción |
+| --- | --- |
+| Mover el mouse | La lupa sigue el cursor; en el zoom de pantalla completa, la vista sigue el cursor |
+| Rueda del mouse / ↑ ↓ | Más o menos ampliación (lupa de 1,25x a 16x; pantalla completa de 1x a 16x) |
+| Shift+rueda / `=` o `+` / `-` | Agranda o achica la lupa |
+| F | Alterna entre la lupa y el zoom de pantalla completa, manteniendo la ampliación |
+| Clic y arrastrar | Dibuja sobre la imagen congelada; la vista deja de seguir el cursor y valen todas las teclas de dibujo |
+| Clic derecho | Al dibujar, vuelve a la lupa o al zoom; en la lupa o el zoom, sale |
+| Esc | Salir |
+
+#### Dibujo (Ctrl+2, o clic en la lupa)
+
+| Tecla | Acción |
+| --- | --- |
 | Clic y arrastrar | Dibujar (se admite la presión del lápiz) |
 | Shift + arrastrar | Línea recta |
 | Ctrl + arrastrar | Rectángulo |
@@ -206,13 +225,29 @@ de atajos, ejecuta `pixelpointer daemon` en primer plano.
 | R G B Y O P | Rojo, verde, azul, amarillo, naranja, rosa |
 | Shift + R G B Y O P | Marcador translúcido en ese color |
 | X / Shift+X | Desenfoque / desenfoque fuerte (rectángulo y elipse rellenos) |
-| T | Texto en el puntero (Enter añade una línea, Esc o clic termina) |
-| Ctrl+rueda | Grosor del lápiz |
+| T | Texto en el puntero (Enter añade una línea, Retroceso borra, Esc o clic termina) |
+| Rueda del mouse | Grosor del lápiz en Ctrl+2; en la lupa o el zoom, usa Ctrl+rueda |
 | Ctrl+Z / E | Deshacer / borrar todo |
 | W / K | Pizarra blanca / pizarra negra |
 | Ctrl+S | Guardar PNG |
 | Ctrl+C | Copiar la imagen al portapapeles |
+| Esc o clic derecho | Salir (si el dibujo empezó en la lupa, el clic derecho vuelve a ella) |
+
+#### Temporizador (Ctrl+3)
+
+| Tecla | Acción |
+| --- | --- |
+| Rueda del mouse / flechas | Alarga o acorta el intervalo y reinicia la cuenta |
+| R G B Y O P | Color del temporizador |
 | Esc o clic derecho | Salir |
+
+#### Recorte (Ctrl+6)
+
+| Tecla | Acción |
+| --- | --- |
+| Clic y arrastrar | Selecciona el área y la copia al portapapeles al soltar |
+| Shift al soltar | Guarda el área como PNG en lugar de copiarla |
+| Esc o clic derecho | Salir sin recortar |
 
 En Wayland, el primer `daemon` pide al escritorio que confirme los atajos. Sin
 el portal de atajos, configura un atajo del propio escritorio que ejecute
