@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/lzocateli/PixelPointer/compare/v1.0.0...v1.1.0) (2026-12-18)
+
+
+### Adicionado
+
+* **hotkeys:** associe as teclas dos atalhos globais no Hyprland ([#83](https://github.com/lzocateli/PixelPointer/issues/83)) ([eeeeb89](https://github.com/lzocateli/PixelPointer/commit/eeeeb89a698d355589ba49a25c116cba0a334c2a))
+* **overlay:** troque o zoom do Ctrl+1 por lupa e corrija o Live Zoom no Wayland ([#86](https://github.com/lzocateli/PixelPointer/issues/86)) ([86b5306](https://github.com/lzocateli/PixelPointer/commit/86b53067d1c3302b05dffea9e0ad8c26c1a399b9))
+
+
+### Corrigido
+
+* Bump the nuget-production group with 3 updates ([#85](https://github.com/lzocateli/PixelPointer/issues/85)) ([b9017f5](https://github.com/lzocateli/PixelPointer/commit/b9017f580bf979e866dd12252584e559b45f9223))
+
 ## [1.0.0](https://github.com/lzocateli/PixelPointer/compare/v0.6.2...v1.0.0) (2026-11-20)
 
 
