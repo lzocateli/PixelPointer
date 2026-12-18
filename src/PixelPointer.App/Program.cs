@@ -95,9 +95,9 @@ static int Help(TextWriter writer)
                                    captura (ou usa a imagem) e abre a sobreposição
           daemon                   registra Ctrl+1/2/3/4/5/6; Esc fecha só a janela e Ctrl+C encerra
           zoom | draw | timer | snip
-                                   envia o comando ao daemon (ou executa direto)
+                                   envia o comando ao daemon (ou executa direto); zoom abre a lupa
           record                   inicia ou encerra a gravação GIF no daemon (Linux e Windows)
-          livezoom                 liga ou desliga o Live Zoom no daemon (Windows, macOS e X11)
+          livezoom                 liga ou desliga o Live Zoom no daemon (Windows, macOS, X11 e Wayland)
           status                   informa se o daemon está em execução
           quit                     encerra o daemon e a sobreposição ativa
           install-desktop-file     instala a entrada de menu e o ícone do app (Linux)
@@ -109,6 +109,7 @@ static int Help(TextWriter writer)
                                    atualizações opt-in; 'pixelpointer update help' detalha
           --version | --help
 
+        Na lupa (zoom): roda/setas = ampliação, Shift+roda ou - = = tamanho, F = zoom em tela cheia.
         Na sobreposição: roda/setas = zoom, clique = desenhar, R G B Y O P = cor,
         Shift+cor = marca-texto, X/Shift+X = desfoque/desfoque forte, T = texto (Esc termina),
         arrastar com Shift = linha, Ctrl = retângulo, Ctrl+Shift = seta, Tab = elipse,
@@ -325,7 +326,7 @@ static int Daemon()
         using var tray = TrayController.TryCreate(Enqueue, RequestQuit, updates, out var trayUnavailableReason);
         Console.WriteLine(tray is null
             ? $"Tray ............. indisponível ({trayUnavailableReason}); use 'pixelpointer status' e 'pixelpointer quit'."
-            : "Tray ............. registrada (Zoom, Desenhar, Timer, Live Zoom, Recorte, Gravar, Sobre e atalhos, Atualizações, Sair); a visibilidade depende do desktop.");
+            : "Tray ............. registrada (Lupa, Desenhar, Timer, Live Zoom, Recorte, Gravar, Sobre e atalhos, Atualizações, Sair); a visibilidade depende do desktop.");
 
         ScreenRecorder? recorder = null;
         LiveZoom? liveZoom = null;

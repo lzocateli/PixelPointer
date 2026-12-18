@@ -152,7 +152,7 @@ por método estão no
 ```bash
 pixelpointer install-desktop-file   # Linux: registra o app id usado pelos portais
 pixelpointer grant                  # Linux: autoriza captura pelo portal (uma vez)
-pixelpointer daemon                 # Ctrl+1 zoom, Ctrl+2 desenho, Ctrl+3 timer, Ctrl+4 Live Zoom, Ctrl+5 gravação, Ctrl+6 recorte
+pixelpointer daemon                 # Ctrl+1 lupa, Ctrl+2 desenho, Ctrl+3 timer, Ctrl+4 Live Zoom, Ctrl+5 gravação, Ctrl+6 recorte
 ```
 
 O comando `daemon` permanece em **primeiro plano**: mantém os atalhos e o IPC
@@ -183,15 +183,15 @@ execute `pixelpointer daemon` em primeiro plano.
 
 | Atalho ou tecla | Ação |
 | --- | --- |
-| **Ctrl+1** | Zoom: congela a tela ampliada; o mouse percorre a imagem |
+| **Ctrl+1** | Lupa: um círculo segue o cursor e amplia a tela congelada sob ele; Shift+roda ou `-`/`=` mudam o tamanho; F alterna para o zoom em tela cheia |
 | **Ctrl+2** | Desenho sem zoom |
 | **Ctrl+3** | Timer de intervalo (10 min; setas ou roda ajustam e reiniciam) |
-| **Ctrl+4** | Live Zoom: amplia a tela ao vivo seguindo o cursor, sem congelar; repita para sair (Windows em tela cheia; macOS e X11 como lupa em janela; Wayland best effort quando o portal oferece cursor metadata; GNOME desabilitado) |
+| **Ctrl+4** | Live Zoom: amplia a tela ao vivo seguindo o cursor, sem congelar; repita para sair (Windows em tela cheia; macOS e X11 como lupa em janela; Wayland best effort quando o portal oferece cursor metadata, inclusive no GNOME) |
 | **Ctrl+5** | Inicia ou salva GIF (até 5 min); X11/Windows: monitor sob o cursor ao iniciar; Wayland: monitor autorizado no portal |
 | **Ctrl+6** | Recorte: X11/Windows abrem no monitor sob o cursor; arraste para copiar; com Shift ao soltar, salva PNG |
 | `pixelpointer status` | Consulta se o daemon está em execução |
 | `pixelpointer quit` | Encerra o daemon e a sobreposição ativa |
-| Roda do mouse / setas | Mais ou menos zoom |
+| Roda do mouse / setas | Mais ou menos ampliação |
 | Clique e arraste | Desenhar (caneta com pressão é suportada) |
 | Shift + arrastar | Linha reta |
 | Ctrl + arrastar | Retângulo |

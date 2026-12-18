@@ -15,7 +15,7 @@ internal static class HotkeyDefaults
 {
     internal static readonly IReadOnlyList<(string Id, string Description, string Trigger, char Key)> Shortcuts =
     [
-        ("zoom", "Zoom", "CTRL+1", '1'),
+        ("zoom", "Lupa", "CTRL+1", '1'),
         ("draw", "Desenhar", "CTRL+2", '2'),
         ("timer", "Timer", "CTRL+3", '3'),
         ("livezoom", "Live Zoom", "CTRL+4", '4'),

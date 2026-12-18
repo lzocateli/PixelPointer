@@ -25,6 +25,7 @@ internal sealed unsafe class WaylandLiveLens : ILiveLens
     private bool _suspended;
     private bool _shown;
     private int _disposed;
+    private string? _state;
 
     private WaylandLiveLens(float level, PortalClient portal)
     {
@@ -75,7 +76,6 @@ internal sealed unsafe class WaylandLiveLens : ILiveLens
             throw new NotSupportedException("O Live Zoom Wayland exige uma sessão Wayland.");
         }
 
-        ScreenCaptureFactory.EnsureWaylandLiveZoomAllowed(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"));
         return new WaylandLiveLens(level, portal);
     }
 
@@ -119,7 +119,14 @@ internal sealed unsafe class WaylandLiveLens : ILiveLens
         {
             if (_latestFrame is null || _cursor is not { } cursor)
             {
+                Report(_latestFrame is null ? "waiting-frame" : "waiting-cursor-metadata");
                 return;
+            }
+
+            if (!_shown)
+            {
+                Report(FormattableString.Invariant(
+                    $"frame={_latestFrame.Width}x{_latestFrame.Height} window={windowWidth}x{windowHeight} cursor-known"));
             }
 
             var screen = new ScreenRect(0, 0, _latestFrame.Width, _latestFrame.Height);
@@ -153,17 +160,20 @@ internal sealed unsafe class WaylandLiveLens : ILiveLens
             {
                 if (!WaylandInputRegion.SetEmpty(_window))
                 {
+                    Report("input-region-unavailable-before-show");
                     return;
                 }
 
                 SDL_ShowWindow(_window);
                 if (!WaylandInputRegion.SetEmpty(_window))
                 {
+                    Report("input-region-unavailable-after-show");
                     SDL_HideWindow(_window);
                     return;
                 }
 
                 _shown = true;
+                Report("shown");
             }
 
             SDL_SetRenderDrawColor(_renderer, 0, 0, 0, 0);
@@ -241,6 +251,16 @@ internal sealed unsafe class WaylandLiveLens : ILiveLens
         if (_window is not null)
         {
             SDL_DestroyWindow(_window);
+        }
+    }
+
+    /// <summary>Registra cada mudança de etapa uma vez, para diagnosticar uma lupa que não aparece.</summary>
+    private void Report(string state)
+    {
+        if (state != _state)
+        {
+            _state = state;
+            DiagnosticLog.Write("LIVEZOOM", $"wayland state={state}");
         }
     }
 

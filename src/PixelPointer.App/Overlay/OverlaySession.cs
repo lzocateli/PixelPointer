@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using PixelPointer.App.Capture;
 using PixelPointer.Core.Annotations;
+using PixelPointer.Core.LiveZoom;
 using PixelPointer.Core.Settings;
 using PixelPointer.Core.Snip;
 using PixelPointer.Core.Timer;
@@ -37,7 +38,8 @@ internal sealed record OverlayMetrics(string VideoDriver, string Renderer, bool 
 
 /// <summary>
 /// Janela de sobreposição em tela cheia: SDL3 cria a janela e entrega a entrada; o Skia desenha em CPU, num
-/// buffer enviado como textura, ou em OpenGL quando habilitado. Implementa o essencial do Zoom (Ctrl+1) e do Desenho (Ctrl+2).
+/// buffer enviado como textura, ou em OpenGL quando habilitado. Implementa a lupa (Ctrl+1), o zoom em tela cheia (F na
+/// lupa) e o Desenho (Ctrl+2).
 /// </summary>
 internal sealed unsafe partial class OverlaySession
 {
@@ -75,6 +77,10 @@ internal sealed unsafe partial class OverlaySession
     private string? _timerText;
     private SKPoint? _snipStart;
     private readonly DisplayBounds? _snipMonitor;
+    // Lupa circular do Ctrl+1: com ela ativa, _zoom/_targetZoom são a ampliação da lupa e a vista fica em 1x.
+    private bool _lensActive;
+    private float _lensRadius;
+    private bool _pointerKnown;
 
     internal OverlaySession(SKBitmap? screenshot, OverlayMode mode, bool transparentBackground = false,
         AppSettings? settings = null, IScreenCapture? snapshotCapture = null, DisplayBounds? snipMonitor = null)
@@ -92,7 +98,8 @@ internal sealed unsafe partial class OverlaySession
         _mode = mode;
         _transparentBackground = transparentBackground;
         _annotations = new AnnotationDocument(settings.PenColor, settings.PenWidth);
-        _targetZoom = mode == OverlayMode.Zoom ? settings.InitialZoom : 1f;
+        _lensActive = mode == OverlayMode.Zoom;
+        _targetZoom = mode == OverlayMode.Zoom ? MagnifierLens.ClampLevel(settings.InitialZoom) : 1f;
         _timer = mode == OverlayMode.Timer ? new BreakTimer(_clock.Elapsed) : null;
         // A janela transparente X11 depende do visual de 32 bits do caminho em CPU.
         _gpuRequested = settings.Gpu && !transparentBackground
@@ -236,6 +243,9 @@ internal sealed unsafe partial class OverlaySession
                     height = _height = ph;
                     _density = SDL_GetWindowPixelDensity(window);
                     _crop = ComputeCrop(window, width, height);
+                    _lensRadius = _lensRadius == 0
+                        ? MagnifierLens.DefaultRadius(width, height)
+                        : MagnifierLens.ClampRadius(_lensRadius, width, height);
                     if (gl is null)
                     {
                         if (texture is not null)
@@ -253,6 +263,17 @@ internal sealed unsafe partial class OverlaySession
                         }
                     }
 
+                    dirty = true;
+                }
+
+                if (!_pointerKnown && SDL_GetMouseFocus() == window)
+                {
+                    // O Wayland não informa o cursor global: a lupa espera o ponteiro entrar na janela.
+                    float mx, my;
+                    SDL_GetMouseState(&mx, &my);
+                    _mouseX = mx * _density;
+                    _mouseY = my * _density;
+                    _pointerKnown = true;
                     dirty = true;
                 }
 
@@ -351,6 +372,42 @@ internal sealed unsafe partial class OverlaySession
     }
 
     private bool Animating => _zoom != _targetZoom;
+
+    /// <summary>Com a lupa ativa a vista fica em 1x; a ampliação vale só dentro do círculo.</summary>
+    private float ViewZoom => _lensActive ? 1f : _zoom;
+
+    private void StepZoom(int direction) =>
+        _targetZoom = _lensActive
+            ? MagnifierLens.StepLevel(_targetZoom, direction)
+            : Math.Clamp(_targetZoom * (direction > 0 ? 1.25f : 0.8f), 1f, 16f);
+
+    private void StepLensSize(int direction)
+    {
+        if (_width > 0 && _height > 0)
+        {
+            _lensRadius = MagnifierLens.StepRadius(_lensRadius, direction, _width, _height);
+        }
+    }
+
+    /// <summary>F alterna entre a lupa e o zoom em tela cheia (estilo ZoomIt), preservando a ampliação.</summary>
+    private void ToggleLens()
+    {
+        EndText();
+        _lensActive = !_lensActive;
+        _mode = OverlayMode.Zoom;
+        if (_lensActive)
+        {
+            _targetZoom = MagnifierLens.ClampLevel(_targetZoom);
+            _zoom = _targetZoom;
+        }
+        else
+        {
+            // A vista em tela cheia parte de 1x e anima até a ampliação atual.
+            _zoom = 1f;
+        }
+
+        DiagnosticLog.Write("OVERLAY", $"zoom-style={(_lensActive ? "lens" : "fullscreen")}");
+    }
 
     /// <summary>Monitor sob o cursor quando não é o principal; no principal o caminho padrão de criação já serve.</summary>
     private static SDL_Rect? SecondaryDisplayUnderCursor()
@@ -473,6 +530,7 @@ internal sealed unsafe partial class OverlaySession
             case SDL_EventType.SDL_EVENT_MOUSE_MOTION when !IsSynthetic(e.motion.which):
                 _mouseX = e.motion.x * _density;
                 _mouseY = e.motion.y * _density;
+                _pointerKnown = true;
                 ContinueStroke(1f);
                 break;
 
@@ -504,9 +562,13 @@ internal sealed unsafe partial class OverlaySession
                 {
                     _annotations.StepPenWidth(e.wheel.y > 0 ? 1 : -1);
                 }
+                else if (_lensActive && (SDL_GetModState() & SDL_Keymod.SDL_KMOD_SHIFT) != 0)
+                {
+                    StepLensSize(e.wheel.y > 0 ? 1 : -1);
+                }
                 else
                 {
-                    _targetZoom = Math.Clamp(_targetZoom * (e.wheel.y > 0 ? 1.25f : 0.8f), 1f, 16f);
+                    StepZoom(e.wheel.y > 0 ? 1 : -1);
                 }
 
                 break;
@@ -515,8 +577,8 @@ internal sealed unsafe partial class OverlaySession
                 EndText();
                 if (e.button.button == SDL_BUTTON_RIGHT)
                 {
-                    // Como no ZoomIt: o botão direito sai do desenho; no zoom, encerra.
-                    if (_mode == OverlayMode.Zoom || _targetZoom <= 1f)
+                    // Como no ZoomIt: o botão direito sai do desenho (volta à lupa ou ao zoom); no zoom, encerra.
+                    if (_mode == OverlayMode.Zoom || (!_lensActive && _targetZoom <= 1f))
                     {
                         return false;
                     }
@@ -552,6 +614,7 @@ internal sealed unsafe partial class OverlaySession
                 _penEvents++;
                 _mouseX = e.pmotion.x * _density;
                 _mouseY = e.pmotion.y * _density;
+                _pointerKnown = true;
                 if (_penDown)
                 {
                     ContinueStroke(_pressure);
@@ -663,10 +726,19 @@ internal sealed unsafe partial class OverlaySession
                 _tabHeld = true;
                 break;
             case SDL_Keycode.SDLK_UP:
-                _targetZoom = Math.Clamp(_targetZoom * 1.25f, 1f, 16f);
+                StepZoom(1);
                 break;
             case SDL_Keycode.SDLK_DOWN:
-                _targetZoom = Math.Clamp(_targetZoom * 0.8f, 1f, 16f);
+                StepZoom(-1);
+                break;
+            case SDL_Keycode.SDLK_EQUALS or SDL_Keycode.SDLK_PLUS or SDL_Keycode.SDLK_KP_PLUS when _lensActive:
+                StepLensSize(1);
+                break;
+            case SDL_Keycode.SDLK_MINUS or SDL_Keycode.SDLK_KP_MINUS when _lensActive:
+                StepLensSize(-1);
+                break;
+            case SDL_Keycode.SDLK_F when !ctrl && _image is not null:
+                ToggleLens();
                 break;
             case SDL_Keycode.SDLK_Z when ctrl:
                 _annotations.Undo();
@@ -790,10 +862,10 @@ internal sealed unsafe partial class OverlaySession
     /// <summary>No modo Zoom a vista segue o mouse (como o ZoomIt); no modo Desenho ela fica congelada.</summary>
     private void UpdateView(int width, int height)
     {
-        var viewW = _crop.Width / _zoom;
-        var viewH = _crop.Height / _zoom;
+        var viewW = _crop.Width / ViewZoom;
+        var viewH = _crop.Height / ViewZoom;
         float left, top;
-        if (_mode == OverlayMode.Zoom || _view.Width == 0 || Animating)
+        if (_mode == OverlayMode.Zoom || _view.Width == 0 || (Animating && !_lensActive))
         {
             var fx = width == 0 ? 0.5f : Math.Clamp(_mouseX / width, 0f, 1f);
             var fy = height == 0 ? 0.5f : Math.Clamp(_mouseY / height, 0f, 1f);
@@ -825,6 +897,11 @@ internal sealed unsafe partial class OverlaySession
             return;
         }
 
+        if (_mode == OverlayMode.Zoom && _lensActive && _pointerKnown)
+        {
+            DrawLens(canvas, width, height);
+        }
+
         if (_annotations.IsTyping)
         {
             var caret = SceneRenderer.TextCaret(_annotations.Strokes[^1]);
@@ -844,6 +921,37 @@ internal sealed unsafe partial class OverlaySession
         {
             DrawSaveMessage(canvas, width);
         }
+    }
+
+    /// <summary>Círculo centrado no cursor com a cena ampliada, borda clara e sombra, como a lupa do Presentify.</summary>
+    private void DrawLens(SKCanvas canvas, int width, int height)
+    {
+        var (left, top, viewWidth, viewHeight) = MagnifierLens.SourceView(_mouseX, _mouseY, _view.Left, _view.Top,
+            ViewScale, _zoom, width, height);
+        var radius = _lensRadius;
+        using (var shadow = new SKPaint
+        {
+            Color = new SKColor(0, 0, 0, 0x70),
+            IsAntialias = true,
+            MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 8 * _density),
+        })
+        {
+            canvas.DrawCircle(_mouseX, _mouseY + (3 * _density), radius, shadow);
+        }
+
+        canvas.Save();
+        using (var clip = new SKRoundRect(SKRect.Create(_mouseX - radius, _mouseY - radius, radius * 2, radius * 2), radius))
+        {
+            canvas.ClipRoundRect(clip, antialias: true);
+            DrawScene(canvas, SKRect.Create(left, top, viewWidth, viewHeight), width);
+        }
+
+        canvas.Restore();
+        using var ring = new SKPaint { Color = SKColors.White, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 3 * _density };
+        canvas.DrawCircle(_mouseX, _mouseY, radius, ring);
+        ring.Color = new SKColor(0, 0, 0, 0x50);
+        ring.StrokeWidth = _density;
+        canvas.DrawCircle(_mouseX, _mouseY, radius + (2 * _density), ring);
     }
 
     private void DrawSnipSelection(SKCanvas canvas, int width, int height)

@@ -26,7 +26,7 @@ internal static class SpaPod
     internal const uint TypeFraction = 11;
     internal const uint TypeObject = 15;
     internal const uint TypeChoice = 19;
-    internal const uint ObjectMeta = 0x40006;
+    internal const uint ObjectMeta = 0x40005; // SPA_TYPE_OBJECT_ParamMeta (0x40006 é ParamIO)
 
     internal const uint ObjectFormat = 0x40003;
     internal const uint ParamEnumFormat = 3;
@@ -78,7 +78,7 @@ internal static class SpaPod
         AppendUInt32(body, ParamMeta);
         AppendProperty(body, KeyMetaType, Pod(TypeId, UInt32(MetaCursor)));
         AppendProperty(body, KeyMetaSize, Choice(ChoiceRange, TypeInt, 4,
-            UInt32(CursorBufferSize(64, 64)), UInt32(CursorBufferSize(1, 1)), UInt32(CursorBufferSize(256, 256))));
+            UInt32(CursorBufferSize(64, 64)), UInt32(CursorBufferSize(1, 1)), UInt32(CursorBufferSize(1024, 1024))));
         return Pod(TypeObject, [.. body]);
     }
 

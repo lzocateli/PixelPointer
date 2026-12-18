@@ -73,7 +73,7 @@ internal sealed unsafe partial class TrayController : IDisposable
                 throw new InvalidOperationException($"SDL não criou o menu da tray: {SDL_GetError()}");
             }
 
-            controller.AddEntry(menu, "Zoom", () => onCommand(new HotkeyCommand("zoom", Source: "tray")));
+            controller.AddEntry(menu, "Lupa", () => onCommand(new HotkeyCommand("zoom", Source: "tray")));
             controller.AddEntry(menu, "Desenhar", () => onCommand(new HotkeyCommand("draw", Source: "tray")));
             controller.AddEntry(menu, "Timer", () => onCommand(new HotkeyCommand("timer", Source: "tray")));
             controller.AddEntry(menu, "Live Zoom", () => onCommand(new HotkeyCommand("livezoom", Source: "tray")));

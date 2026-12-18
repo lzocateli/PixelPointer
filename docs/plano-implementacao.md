@@ -187,7 +187,7 @@ O mesmo binário é app e CLI: `pixelpointer zoom|draw|timer <min>|snip` envia o
 | Atalho global | RegisterHotKey | RegisterEventHotKey | XGrabKey | Portal GlobalShortcuts (**validado no GNOME 50**); fallback atalho do desktop + IPC |
 | Captura estática | GDI | ScreenCaptureKit (permissão Gravação de Tela) | XGetImage/XShm | Screenshot no GNOME; ScreenCast/PipeWire nos demais compositores quando há um monitor; Screenshot para múltiplos monitores ou fallback |
 | Sobreposição em tela cheia | SDL3 | SDL3 + nível de janela | SDL3 | SDL3 Wayland nativo (**validado**, escala fracionada ok) |
-| Live Zoom | Implementado pela Magnification API | Implementado via ScreenCaptureKit | Implementado como lupa em janela | Best effort via ScreenCast e cursor metadata; um monitor, portal compatível e GNOME desabilitado por D13 |
+| Live Zoom | Implementado pela Magnification API | Implementado via ScreenCaptureKit | Implementado como lupa em janela | Best effort via ScreenCast e cursor metadata; um monitor e portal compatível; no GNOME a sessão contínua é permitida como na gravação |
 | Gravação | GIF implementado | Não implementada | GIF implementado | GIF implementado via sessão ScreenCast |
 | DemoType | Não implementado | Não implementado | Não implementado | Não implementado; portal RemoteDesktop/libei continua como possibilidade, não como suporte existente |
 
